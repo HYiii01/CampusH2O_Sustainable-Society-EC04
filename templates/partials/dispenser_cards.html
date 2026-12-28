@@ -1,0 +1,16 @@
+{% set status_styles = {
+    'normal': {'badge': 'bg-emerald-50 text-emerald-700', 'bar': 'bg-emerald-500'},
+    'low':    {'badge': 'bg-amber-50 text-amber-700',     'bar': 'bg-amber-500'},
+    'empty':  {'badge': 'bg-rose-50 text-rose-700',       'bar': 'bg-rose-500'}
+} %}
+
+{% set filters = [
+    ('all',    'All',    summary.total,        'border-sky-400 bg-sky-50 text-sky-700'),
+    ('normal', 'Normal', summary.normal_count, 'border-emerald-400 bg-emerald-50 text-emerald-700'),
+    ('low',    'Low',    summary.low_count,    'border-amber-400 bg-amber-50 text-amber-700'),
+    ('empty',  'Empty',  summary.empty_count,  'border-rose-400 bg-rose-50 text-rose-700')
+] %}
+
+{% if oob %}
+{% include "partials/navbar_stats.html" %}
+{% endif %}

@@ -1,0 +1,10 @@
+<div id="alerts-content" class="space-y-6">
+    {% if toast %}
+    <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-medium">
+        {{ toast }}
+    </div>
+    {% endif %}
+
+{% if oob %}
+{% include "partials/navbar_stats.html" %}
+{% endif %}
