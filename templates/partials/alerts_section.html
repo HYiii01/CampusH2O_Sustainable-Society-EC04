@@ -5,6 +5,140 @@
     </div>
     {% endif %}
 
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Empty Dispenser Reporting Form -->
+        <div class="lg:col-span-5 rounded-2xl border border-slate-200 dark:border-slate-700 p-5 bg-slate-50/50 dark:bg-slate-800/60 h-fit">
+            <h3 class="text-base font-bold text-slate-800 dark:text-white">Report an Issue</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-4">
+                Earn <span class="font-semibold text-amber-600">+10 Reward Points</span> for every valid report.
+            </p>
+
+
+            <form hx-post="/api/reports"
+                  hx-target="#alerts-content"
+                  hx-swap="outerHTML"
+                  class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Select Dispenser</label>
+                    <select name="dispenser_id" required
+                            class="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 px-3 py-2 text-sm text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500">
+                        <option value="" disabled {% if not selected_dispenser_id %}selected{% endif %}>Choose a location...</option>
+                        {% for d in dispensers %}
+                        <option value="{{ d.id }}" {% if selected_dispenser_id == d.id %}selected{% endif %}>
+                            {{ d.name }} ({{ d.location }} - {{ d.water_level }}%)
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Issue Type</label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="issue_type" value="Empty" checked class="peer sr-only">
+                            <div class="text-center py-2 px-2 rounded-xl border border-slate-200 dark:border-slate-600 text-xs font-semibold text-slate-600 dark:text-slate-300 peer-checked:bg-rose-50 peer-checked:border-rose-400 peer-checked:text-rose-700 transition">
+                                Empty
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="issue_type" value="Slow Flow" class="peer sr-only">
+                            <div class="text-center py-2 px-2 rounded-xl border border-slate-200 dark:border-slate-600 text-xs font-semibold text-slate-600 dark:text-slate-300 peer-checked:bg-amber-50 peer-checked:border-amber-400 peer-checked:text-amber-700 transition">
+                                Slow Flow
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="issue_type" value="Leak" class="peer sr-only">
+                            <div class="text-center py-2 px-2 rounded-xl border border-slate-200 dark:border-slate-600 text-xs font-semibold text-slate-600 dark:text-slate-300 peer-checked:bg-sky-50 peer-checked:border-sky-400 peer-checked:text-sky-700 transition">
+                                Leak
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Notes (Optional)</label>
+                    <textarea name="notes" rows="2" placeholder="e.g., Red light blinking or puddle near base..."
+                              class="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 px-3 py-2 text-sm text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500"></textarea>
+                </div>
+
+
+                <button type="submit"
+                        class="w-full py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-semibold shadow-xs transition">
+                    Submit Report (+10 pts)
+                </button>
+            </form>
+        </div>
+
+
+        <!-- Active Alerts & Pending Maintenance -->
+        <div class="lg:col-span-7 space-y-5">
+            <!-- Active Low / Empty Dispensers -->
+            <div>
+                <h3 class="text-base font-bold text-slate-800 dark:text-white mb-3">Active Dispenser Alerts</h3>
+                {% if alert_dispensers %}
+                <div class="space-y-2.5">
+                    {% for d in alert_dispensers %}
+                    <div class="p-4 rounded-xl border flex items-center justify-between gap-3
+                        {% if d.status_key == 'empty' %}bg-rose-50/70 border-rose-200{% else %}bg-amber-50/70 border-amber-200{% endif %}">
+                        <div>
+                            <p class="font-semibold text-sm text-slate-800">{{ d.name }}</p>
+                            <p class="text-xs text-slate-600">{{ d.location }} · {{ d.floor }} · Water: {{ d.water_level }}%</p>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-full text-xs font-semibold
+                            {% if d.status_key == 'empty' %}bg-rose-100 text-rose-800{% else %}bg-amber-100 text-amber-800{% endif %}">
+                            {{ d.status_label }}
+                        </span>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm">
+                    All campus water dispensers are operating normally!
+                </div>
+                {% endif %}
+            </div>
+
+
+            <!-- Open Crowd-Sourced Reports -->
+            <div>
+                <h3 class="text-base font-bold text-slate-800 dark:text-white mb-3">Pending Facilities Reports</h3>
+                {% if open_reports %}
+                <div class="space-y-2.5">
+                    {% for r in open_reports %}
+                    <div class="p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="px-2 py-0.5 rounded-md text-xs font-bold bg-rose-100 text-rose-700">{{ r.issue_type }}</span>
+                                <span class="font-semibold text-sm text-slate-800 dark:text-white">{{ r.dispenser_name }}</span>
+                            </div>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">{{ r.location }} · Reported at {{ r.timestamp }}</p>
+                            {% if r.notes %}
+                            <p class="text-xs text-slate-600 dark:text-slate-300 mt-1 italic">"{{ r.notes }}"</p>
+                            {% endif %}
+                        </div>
+
+
+                        <button hx-post="/api/reports/{{ r.id }}/resolve"
+                                hx-target="#alerts-content"
+                                hx-swap="outerHTML"
+                                class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition whitespace-nowrap">
+                            Mark Refilled / Resolved
+                        </button>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-sm text-slate-400">No pending issue reports.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+
 {% if oob %}
 {% include "partials/navbar_stats.html" %}
 {% endif %}
